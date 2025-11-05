@@ -138,6 +138,18 @@ document.addEventListener("DOMContentLoaded", () => {
     handleElement(el);
   });
 
+  // Handle long pooling trigger
+  document.querySelectorAll('[hv-trigger^="every"]').forEach((el) => {
+    const match = el
+      .getAttribute("hv-trigger")
+      .match(/^every\s+(\d+)\s*s(ec)?$/i);
+    if (match) {
+      setInterval(() => {
+        handleElement(el);
+      }, Number(match[1]) * 1000);
+    }
+  });
+
   // Handle browser history back/forward
   window.addEventListener("popstate", (e) => {
     const state = e.state;
