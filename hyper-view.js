@@ -21,11 +21,30 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("hyperview-spinner").style.display = "none";
   }
 
+  function escapeHeaderValue(value) {
+    return value.replace(
+      /[<>"'\\]/g,
+      (c) =>
+        ({
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+          "\\": "\\\\",
+        }[c])
+    );
+  }
+
   async function handleElement(el, isPopState = false) {
     const methodAttr = ["hv-get", "hv-post", "hv-put", "hv-delete"].find(
       (attr) => el.hasAttribute(attr)
     );
     if (!methodAttr) return;
+
+    const hvConfirm = el.getAttribute("hv-confirm");
+    if (hvConfirm) {
+      if (!confirm(hvConfirm)) return;
+    }
 
     const method = methodAttr.split("-")[1].toUpperCase();
     let url = el.getAttribute(methodAttr);
@@ -37,6 +56,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let body = null;
     let headers = {};
+
+    const hvPrompt = el.getAttribute("hv-prompt");
+    if (hvPrompt) {
+      const promptValue = prompt(hvPrompt);
+      if (promptValue !== null) {
+        headers["HV-Prompt"] = escapeHeaderValue(promptValue.trim());
+      }
+    }
 
     // Handle form data
     if (el.tagName === "FORM") {
